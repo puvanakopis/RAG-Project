@@ -1,6 +1,5 @@
-langchain
-langchain-openai
 python-dotenv
+langchain
 langchain-groq
 langchain-community
 bs4
@@ -11,3 +10,4 @@ faiss-cpu
 sentence-transformers
 torch
 numpy
+google-generativeai

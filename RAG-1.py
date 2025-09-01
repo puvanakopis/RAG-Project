@@ -33,7 +33,7 @@ docs = text_splitter.split_documents(documents)
 
 
 # -------------- embeddings & store in Chroma--------------
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Chroma
 
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
@@ -46,7 +46,6 @@ vectorstore = Chroma.from_documents(
     persist_directory=persist_directory
 )
 
-vectorstore.persist()
 print("Data stored in ChromaDB")
 
 
