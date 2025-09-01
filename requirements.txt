@@ -8,3 +8,6 @@ unstructured
 pypdf
 chromadb
 faiss-cpu
+sentence-transformers
+torch
+numpy

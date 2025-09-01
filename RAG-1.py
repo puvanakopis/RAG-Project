@@ -1,10 +1,13 @@
+# ---------------- Load Gemini ----------------
 import os
-from dotenv import load_dotenv, find_dotenv
+from dotenv import load_dotenv
+import google.generativeai as genai
 
-_ = load_dotenv(find_dotenv())
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+load_dotenv()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+print("API Key Loaded:", bool(GEMINI_API_KEY))
+genai.configure(api_key=GEMINI_API_KEY)
 
-print("OpenAI API Key Load:", bool(OPENAI_API_KEY))
 
 
 
@@ -13,6 +16,7 @@ from langchain_community.document_loaders import PyPDFLoader
 
 loader = PyPDFLoader("./Introduction_To_AI.pdf")
 documents = loader.load()
+
 
 
 
@@ -27,12 +31,11 @@ docs = text_splitter.split_documents(documents)
 
 
 
+
 # -------------- embeddings & store in Chroma--------------
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Chroma
 
-
-# Use HuggingFace embeddings instead of OpenAI
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 persist_directory = "./chroma_db"
@@ -45,3 +48,33 @@ vectorstore = Chroma.from_documents(
 
 vectorstore.persist()
 print("Data stored in ChromaDB")
+
+
+
+
+# -------------- Query with Gemini AI--------------
+def query_with_gemini(question: str, top_k: int = 3):
+
+    results = vectorstore.similarity_search(question, k=top_k)
+    if not results:
+        return "No data"
+    
+    context = " ".join([doc.page_content for doc in results])
+    
+    prompt = f"""You are an AI assistant. Use the following context to answer the question.
+            Context: {context}
+            Question: {question}"""
+    
+    model = genai.GenerativeModel()
+    response = model.generate_content(prompt)    
+    return response.text.strip()
+
+
+
+
+# ---------------- main Function ----------------
+if __name__ == "__main__":
+    question = "What is Artificial Intelligence?"
+    answer = query_with_gemini(question)
+    print("Question:", question)
+    print("Answer:", answer)
